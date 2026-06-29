@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<!--Version 2.06.3-->
+<?xml-stylesheet type="text/xsl" href="ELGA_Stylesheet_v1.0.xsl"?>
+<ClinicalDocument xmlns="urn:hl7-org:v3"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+	<realmCode code="AT"/>
+	<typeId root="2.16.840.1.113883.1.3" extension="POCD_HD000040"/>
+	<!-- Folgt dem Template des Allgemeinen Implementierungsleitfadens "CDA Dokumente im Österreichischen Gesundheitswesen" -->
+	<templateId root="1.2.40.0.34.11.1" assigningAuthorityName="ELGA"/>
+	<!-- Folgt dem Template des Speziellen Implementierungsleitfadens "Pflegesituationsbericht" -->
+	<templateId root="1.2.40.0.34.11.12" assigningAuthorityName="ELGA"/>
+	<!-- Folgt dem Template des Speziellen Implementierungsleitfadens "Entlassungsbrief (Pflege)", ELGA Interoperabilitätsstufe (EIS) "Full Support" -->
+	<templateId root="1.2.40.0.34.11.12.0.3" assigningAuthorityName="ELGA"/>
+	<id root="1.2.40.0.34.99.999.1.1" extension="PSB-2026-000001" assigningAuthorityName="fx:= GetOrganization()"/>
+	<code code="28651-8" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Nurse Transfer note"/>
+	<title>Pflegesituationsbericht</title>
+	<effectiveTime value="fx:= CurrentDate= GetCurrentDateTime()"/>
+	<confidentialityCode code="N" codeSystem="2.16.840.1.113883.5.25" displayName="normal"/>
+	<languageCode code="de-AT"/>
+	<setId root="1.2.40.0.34.99.999.1.2" extension="fx:= NEWGUID()"/>
+	<versionNumber value="1"/>
+	<!--Patient-->
+	<recordTarget>
+		<patientRole classCode="PAT">
+			<id root="1.2.40.0.34.99.111.1.2" extension="fx:= customer.Id"/>
+			<id root="1.2.40.0.10.1.4.3.1" extension="fx:= customer.SocialSecurityNumber"/>
+			<addr use="H">
+				<streetAddressLine>fx:= customer.Street</streetAddressLine>
+				<postalCode>fx:= customer.PostalCode</postalCode>
+				<city>fx:= customer.City</city>
+				<country>fx:= customer.ResidenceCountry</country>
+			</addr>
+			<patient classCode="PSN" determinerCode="INSTANCE">
+				<name>
+					<prefix removeNode="fx:= ISNULLOREMPTY(customer.Degree)">fx:= customer.Degree</prefix>
+					<given>fx:= customer.FirstName</given>
+					<family>fx:= customer.LastName</family>
+				</name>
+				<administrativeGenderCode code="fx:= customer.GenderCode" codeSystem="2.16.840.1.113883.5.1"/>
+				<birthTime value="fx:= customer.BirthDate"/>
+				<!--Vormund/Sachwalter des Patienten-->
+				<listTemplate dataSource="fx:=guardians = GetGuardians()">
+					<guardian>
+						<guardianPerson>
+							<name>
+								<given>x.FirstName</given>
+								<family>x.LastName</family>
+							</name>
+						</guardianPerson>
+					</guardian>
+				</listTemplate>
+			</patient>
+		</patientRole>
+	</recordTarget>
+	<!--Author-->
+	<author>
+		<time value="fx:= GetCurrentDateTime()"/>
+		<assignedAuthor classCode="ASSIGNED">
+			<id root="1.2.40.0.34.99.111.1.3" extension="GRIPS"/>
+			<assignedAuthoringDevice>
+				<manufacturerModelName>GRIPS</manufacturerModelName>
+				<softwareName>GRIPS</softwareName>
+			</assignedAuthoringDevice>
+			<representedOrganization classCode="ORG" determinerCode="INSTANCE">
+				<!--ToDo extension durch GDA-OID + Name des Kunden anpassen-->
+				<id root="1.2.40.0.34.99.777" extension="4711" assigningAuthorityName="Pflegedienst Beispiel GmbH"/>
+				<!--ToDo Information Kunde anpassen-->
+				<name>Pflegedienst Beispiel GmbH</name>
+				<addr>
+					<streetAddressLine>Hauptplatz 1</streetAddressLine>
+					<postalCode>4020</postalCode>
+					<city>Linz</city>
+					<country>AUT</country>
+				</addr>
+			</representedOrganization>
+		</assignedAuthor>
+	</author>
+	<!--Custodian (Verwahrer)-->
+	<custodian>
+		<assignedCustodian classCode="ASSIGNED">
+			<representedCustodianOrganization classCode="ORG" determinerCode="INSTANCE">
+				<!--ToDo extension durch GDA-OID + Name des Kunden anpassen-->
+				<id root="1.2.40.0.34.99.777" extension="4711" assigningAuthorityName="Pflegedienst Beispiel GmbH"/>
+				<!--ToDo Information Kunde anpassen-->
+				<name>Pflegedienst Beispiel GmbH</name>
+				<telecom value="tel:+431111111"/>
+				<addr>
+					<streetAddressLine>Hauptplatz 1</streetAddressLine>
+					<postalCode>4020</postalCode>
+					<city>Linz</city>
+					<country>AUT</country>
+				</addr>
+			</representedCustodianOrganization>
+		</assignedCustodian>
+	</custodian>
+	<legalAuthenticator>
+		<time value="fx:= GetCurrentDateTime()"/>
+		<signatureCode code="S"/>
+		<assignedEntity>
+			<!--ToDo extension durch GDA-OID des Kunden anpassen-->
+			<id root="1.2.40.0.34.99.777" extension="4711"/>
+			<assignedPerson>
+				<!--ToDo Information Kunde anpassen-->
+				<name>Pflegedienst Beispiel GmbH</name>
+			</assignedPerson>
+		</assignedEntity>
+	</legalAuthenticator>
+	<!--Betreuende Organisation-->
+	<participant typeCode="CALLBCK">
+		<templateId root="1.2.40.0.34.11.1.1.1"/>
+		<associatedEntity classCode="PROV">
+			<!-- Ansprechpartner-Person -->
+			<!--ToDo Information Kunde anpassen-->
+			<telecom value="tel:+431234567890"/>
+			<associatedPerson>
+				<name>
+					<!--ToDo Information Kunde anpassen-->
+					<given>Paula</given>
+					<family>Leitung</family>
+				</name>
+			</associatedPerson>
+			<!--ToDo extension durch GDA-OID des Kunden anpassen-->
+			<scopingOrganization>
+				<id root="1.2.40.0.34.99.777" extension="4711"/>
+				<!-- ToDo Info an Kunde anpassen-->
+				<name>Pflegedienst Beispiel GmbH</name>
+				<telecom value="tel:+431234567890"/>
+				<addr>
+					<streetName>Mozartgasse</streetName>
+					<houseNumber>1-7</houseNumber>
+					<postalCode>5350</postalCode>
+					<city>St.Wolfgang</city>
+					<state>Salzburg</state>
+					<country>AUT</country>
+				</addr>
+			</scopingOrganization>
+		</associatedEntity>
+	</participant>
+	<documentationOf>
+		<serviceEvent classCode="PCPR">
+			<code code="GDLPUB" codeSystem="1.2.40.0.34.5.21" displayName="Pflegesituationsbericht (Publikation)"/>
+			<effectiveTime>
+				<low value="fx:= admission.ValidFrom"/>
+				<high value="fx:= admission.ValidTo"/>
+			</effectiveTime>
+		</serviceEvent>
+	</documentationOf>
+	<componentOf>
+		<encompassingEncounter>
+			<!--ToDo Name des Kunden anpassen-->
+			<id root="1.2.40.0.34.99.4613.3.4" extension="fx:= admission.AdmissionNumber" assigningAuthorityName="Kunde"/>
+			<!--Pflege- oder Betreuungsverhältnis: Codierung des Patientenkontakts-->
+			<code code="HH" displayName="Home health" codeSystem="2.16.840.1.113883.5.4" codeSystemName="HL7:ActCode"/>
+			<!--Zeitraum des Pflege- oder Betreuungsverhältnisses-->
+			<effectiveTime>
+				<!-- Beginn des Pflege- oder Betreuungsverhältnisses -->
+				<low value="fx:= admission.ValidFrom"/>
+				<!-- Ende oder Unterbrechung des Pflege- oder Betreuungsverhältnisses -->
+				<high value="fx:= admission.ValidTo"/>
+			</effectiveTime>
+			<responsibleParty>
+				<assignedEntity classCode="ASSIGNED">
+					<!--ToDo extension durch GDA-OID des Kunden anpassen-->
+					<id root="1.2.40.0.34.99.777" extension="4711"/>
+					<!--ToDo Info des Kunden anpassen-->
+					<assignedPerson>
+						<name>
+							<given>Paula</given>
+							<family>Leitung</family>
+						</name>
+					</assignedPerson>
+				</assignedEntity>
+			</responsibleParty>
+			<location>
+				<healthCareFacility classCode="SDLOC">
+					<serviceProviderOrganization>
+						<!--ToDo extension durch GDA-OID des Kunden anpassen-->
+						<id root="1.2.40.0.34.99.777" extension="4711"/>
+						<!--ToDo Information des Kunden anpassen-->
+						<name>Pflegedienst Beispiel GmbH</name>
+					</serviceProviderOrganization>
+				</healthCareFacility>
+			</location>
+		</encompassingEncounter>
+	</componentOf>
+	<!-- ===== Fachlicher Inhalt (Body) ===== -->
+	<component>
+		<structuredBody>
+			<!--Pflegediagnosen-->
+			<component>
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.2"/>
+					<code code="PFDIAG" codeSystem="1.2.40.0.34.5.40"/>
+					<title>Pflegediagnosen</title>
+					<text>fx:= Pflegediagnosen= LetterPart('2c12c2ab-7551-48de-b995-3f69398c1fc7')</text>
+					<entry>
+						<!-- Level 3, Auszug -->
+						<act classCode="ACT" moodCode="EVN">
+							<templateId root="1.2.40.0.34.11.3.3.1" assigningAuthorityName="ELGA"/>
+							<templateId root="1.2.40.0.34.11.1.3.5" assigningAuthorityName="ELGA"/>
+							<templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.5.1" assigningAuthorityName="IHE PCC"/>
+							<templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.5.2" assigningAuthorityName="IHE PCC"/>
+							<templateId root="2.16.840.1.113883.10.20.1.27" assigningAuthorityName="HL7 CCD"/>
+							<id root="002D59AE-7CC4-2439-21B1-597B76C4187E"/>
+							<code nullFlavor="NA"/>
+							<statusCode code="active"/>
+							<effectiveTime>
+								<low value="fx:= CurrentDate"/>
+							</effectiveTime>
+							<entryRelationship inversionInd="false" typeCode="SUBJ">
+								<observation classCode="OBS" moodCode="EVN" negationInd="false">
+									<templateId root="1.2.40.0.34.11.1.3.6" assigningAuthorityName="ELGA"/>
+									<templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.5" assigningAuthorityName="IHE PCC"/>
+									<templateId root="2.16.840.1.113883.10.20.1.28" assigningAuthorityName="HL7 CCD"/>
+									<id root="DBA414DE-6B92-4D74-30D1-46BC36770F79"/>
+									<code code="282291009" displayName="Diagnosis" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+									<text>
+										<reference value="#pfdiag1"/>
+									</text>
+									<statusCode code="completed"/>
+									<effectiveTime>
+										<low value="fx:= CurrentDate"/>
+										<high nullFlavor="UNK"/>
+									</effectiveTime>
+									<value xsi:type="CD" nullFlavor="NA">
+										<originalText>
+											<reference value="#pfdiag1_diagnosis"/>
+										</originalText>
+									</value>
+								</observation>
+							</entryRelationship>
+						</act>
+					</entry>
+				</section>
+			</component>
+			<!-- Mobilität -->
+			<component removeNode="fx:= ISNULLOREMPTY(Mobilitat)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.3" assigningAuthorityName="ELGA"/>
+					<code code="PFMOB" displayName="Mobilität" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Mobilität</title>
+					<text>fx:= Mobilitat= LetterPart({'5530B371-B9B2-4627-A2D1-77AD21748B69','83696585-65F2-4791-B3CF-D35C0397C4E2','98AEB17B-291C-4294-BF85-3CA63E3E90C7','56F994E0-9E79-4D4A-8675-41DFB49C1749','70BE0BB2-7382-493E-BAC3-0697DFC1F163'})</text>
+					<!--Untersektion: Hilfsmittel-->
+					<component removeNode="fx:= ISNULLOREMPTY(Hilfsmittel)">
+						<section>
+							<templateId root="1.2.40.0.34.11.1.2.9" assigningAuthorityName="ELGA"/>
+							<code code="RES" displayName="Hilfsmittel und Ressourcen" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+							<title>Hilfsmittel und Ressourcen</title>
+							<text>fx:= Hilfsmittel= LetterPart('416A1242-3ED0-4BBC-94D9-BE3C9EFC12B8')</text>
+						</section>
+					</component>
+				</section>
+			</component>
+			<!-- Körperpflege und Kleiden -->
+			<component removeNode="fx:= ISNULLOREMPTY(Kleiden)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.4" assigningAuthorityName="ELGA"/>
+					<code code="PFKLEI" displayName="Körperpflege und Kleiden" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Körperpflege und Kleiden</title>
+					<text>fx:= Kleiden= LetterPart({'7996A4C0-588E-4F21-A4B1-82209D2D2655','21582890-8358-44B1-95A6-073B645EEF7B'})</text>
+				</section>
+			</component>
+			<!-- Ernährung -->
+			<component removeNode="fx:= ISNULLOREMPTY(Ernahrung)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.5" assigningAuthorityName="ELGA"/>
+					<code code="PFERN" displayName="Ernährung" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Ernährung</title>
+					<text>fx:= Ernahrung= LetterPart({'4DEA108F-635D-4165-8963-646A81DBA48F','59B80CD1-B409-44CE-8748-BD1B1E727219'})</text>
+				</section>
+			</component>
+			<!--Ausscheidung-->
+			<component removeNode="fx:= ISNULLOREMPTY(Ausscheidung)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.6" assigningAuthorityName="ELGA"/>
+					<code code="PFAUS" displayName="Ausscheidung" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Ausscheidung</title>
+					<text>fx:= Ausscheidung= LetterPart({'8A98B994-EEBE-4914-A7F3-618DEF16779E','4C698F47-DFDD-45F5-AEA5-13D8F4108EF9'})</text>
+				</section>
+			</component>
+			<!--Hautzustand-->
+			<component removeNode="fx:= ISNULLOREMPTY(Hautzustand)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.7" assigningAuthorityName="ELGA"/>
+					<code code="PFHAUT" displayName="Hautzustand" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Hautzustand</title>
+					<text>fx:= Hautzustand= LetterPart({'3FAB648A-B560-43F0-B746-111D386FCEBE','940B1053-1392-403A-BFB4-27CBA852F59C'})</text>
+				</section>
+			</component>
+			<!--Atmung-->
+			<component removeNode="fx:= ISNULLOREMPTY(Atmung)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.8" assigningAuthorityName="ELGA"/>
+					<code code="PFATM" displayName="Atmung" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Atmung</title>
+					<text>fx:= Atmung= LetterPart({'393E0B45-4061-4C4C-B74E-0ACD8E321421','3C2CE32D-2889-4ED2-915B-127B15F00605'})</text>
+				</section>
+			</component>
+			<!--Schlaf-->
+			<component removeNode="fx:= ISNULLOREMPTY(Schlaf)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.9" assigningAuthorityName="ELGA"/>
+					<code code="PFSCHL" displayName="Schlaf" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Schlaf</title>
+					<text>fx:= Schlaf= LetterPart({'B817162B-AAF1-4788-8D28-8A777289D3F3','98FEB08D-CD97-42E4-90CC-463276974E50'})</text>
+				</section>
+			</component>
+			<!--Schmerz-->
+			<component removeNode="fx:= ISNULLOREMPTY(Schmerz)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.10" assigningAuthorityName="ELGA"/>
+					<templateId root="1.3.6.1.4.1.19376.1.5.3.1.1.20.2.4" assigningAuthorityName="IHE PCC"/>
+					<code code="38212-7" displayName="Pain Assessment Panel" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC"/>
+					<title>Schmerz</title>
+					<text>fx:= Schmerz= LetterPart({'54A564E3-285D-4316-8958-5F48D018A1CE','2B2A1238-A286-4BDB-BC8E-460FCF72096A'})</text>
+				</section>
+			</component>
+			<!--Orientierung und Bewusstseinslage-->
+			<component removeNode="fx:= ISNULLOREMPTY(Orientierung)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.11" assigningAuthorityName="ELGA"/>
+					<code code="PFORIE" displayName="Orientierung und Bewusstseinslage" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Orientierung und Bewusstseinslage</title>
+					<text>fx:= Orientierung= LetterPart({'DEE35B65-CDA0-49CC-AEDD-AE7E6D923F03','23BD9C7D-F5F2-4E60-9957-EF3F6D316191'})</text>
+					<!-- Untersektion: Risiken -->
+					<component removeNode="fx:= ISNULLOREMPTY(Risiken)">
+						<section>
+							<templateId root="1.2.40.0.34.11.1.2.8" assigningAuthorityName="ELGA"/>
+							<code code="51898-5" displayName="Risk factors" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC"/>
+							<title>Risiken</title>
+							<text>fx:= Risiken= LetterPart({'791B9115-F342-40E1-B6A3-F477790F055D','F861CE13-4110-4118-AD6F-832CE9519AF2'})</text>
+						</section>
+					</component>
+				</section>
+			</component>
+			<!--Soziales Verhalten-->
+			<component removeNode="fx:= ISNULLOREMPTY(Verhalten)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.12" assigningAuthorityName="ELGA"/>
+					<code code="PFSOZV" displayName="Soziales Verhalten" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Soziale Umstände und Verhalten</title>
+					<text>fx:= Verhalten= LetterPart({'79EC462B-7BA6-405D-B100-A91331F0A30E','1B9C1DAB-D5A2-44CA-9332-1C0A48D0C15D','D00F0DE2-5D0E-4394-AFA4-A10881922E8D'})</text>
+				</section>
+			</component>
+			<!--Kommunikation-->
+			<component removeNode="fx:= ISNULLOREMPTY(Kommunikation)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.13" assigningAuthorityName="ELGA"/>
+					<code code="PFKOMM" displayName="Kommunikation" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Kommunikation</title>
+					<text>fx:= Kommunikation= LetterPart({'BAC6FE83-AC5F-4B55-8E03-F0930F147AFE','5B28A71D-F327-4071-94DE-92D8AF39466C','2226F54D-0C28-4031-AF0D-A86C00BA5678'})</text>
+				</section>
+			</component>
+			<!--Rollenwahrnehmung und Sinnfindung-->
+			<component removeNode="fx:= ISNULLOREMPTY(Rollenwahrnehmung)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.14" assigningAuthorityName="ELGA"/>
+					<code code="PFROLL" displayName="Rollenwahrnehmung und Sinnfindung" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Rollenwahrnehmung und Sinnfindung</title>
+					<text>fx:= Rollenwahrnehmung= LetterPart({'73462783-92AA-43E9-B2A1-ACF8390C271B','D0DE093C-EB43-4040-B2F8-97A9A772B800','06DBB890-817B-4CB3-A879-2EE3E85213A4'})</text>
+				</section>
+			</component>
+			<!--Vitalparameter-->
+			<component>
+				<section>
+					<templateId root="1.2.40.0.34.11.1.2.7" assigningAuthorityName="ELGA"/>
+					<templateId root="1.3.6.1.4.1.19376.1.5.3.1.1.5.3.2"/>
+					<!-- IHE PCC -->
+					<templateId root="1.3.6.1.4.1.19376.1.5.3.1.3.25"/>
+					<!-- IHE PCC -->
+					<templateId root="2.16.840.1.113883.10.20.1.16"/>
+					<!-- HL7 CCD -->
+					<code code="8716-3" displayName="Vital signs" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC"/>
+					<title>Vitalparameter</title>
+					<text>
+						<table>
+							<thead>
+								<tr>
+									<th styleCode="xELGA_colw:40">Name</th>
+									<th styleCode="xELGA_colw:10">Wert</th>
+									<th styleCode="xELGA_colw:50">Einheit</th>
+									<th styleCode="xELGA_colw:50">Datum</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr ID="vitsig1">
+									<td ID="vitsigtype1">Puls</td>
+									<td>fx:= LatestSignOffValue(2, 0)</td>
+									<td>/min</td>
+									<td>fx:= LatestSignOffTime(2)</td>
+								</tr>
+								<tr ID="vitsig2">
+									<td ID="vitsigtype2">Blutdruck systolisch</td>
+									<td>fx:= sys = LatestSignOffValue(1, 0)</td>
+									<td>mm[Hg]</td>
+									<td>fx:= LatestSignOffTime(1)</td>
+								</tr>
+								<tr ID="vitsig3">
+									<td ID="vitsigtype3">Blutdruck diastolisch</td>
+									<td>fx:= dia = LatestSignOffValue(1, 1)</td>
+									<td>mm[Hg]</td>
+									<td>fx:= LatestSignOffTime(1)</td>
+								</tr>
+								<tr ID="vitsig4">
+									<td ID="vitsigtype4">Blutdruck, mittel</td>
+									<td>fx:= (sys + dia)/2</td>
+									<td>mm[Hg]</td>
+									<td>fx:= LatestSignOffTime(1)</td>
+								</tr>
+								<tr ID="vitsig5">
+									<td ID="vitsigtype5">Körpergröße</td>
+									<td>fx:= LatestSignOffValue(755, 0)</td>
+									<td>cm</td>
+									<td>fx:= LatestSignOffTime(755)</td>
+								</tr>
+								<tr ID="vitsig6">
+									<td ID="vitsigtype6">Körpergewicht</td>
+									<td>fx:= LatestSignOffValue(8, 0)</td>
+									<td>kg</td>
+									<td>fx:= LatestSignOffTime(8)</td>
+								</tr>
+								<tr ID="vitsig7">
+									<td ID="vitsigtype7">BMI</td>
+									<td>fx:= LatestSignOffValue(109, 0)</td>
+									<td></td>
+									<td>fx:= LatestSignOffTime(109)</td>
+								</tr>
+							</tbody>
+						</table>
+						<br/>
+ fx:= LetterPart({'99C4A230-36E5-4E61-A55C-15B5F9E1DC01','B3820EFD-A624-4E29-BB24-97824068CAC6','7B81ECC4-1484-42B8-8D46-B7807B77B00E','A7F6B501-EB41-45FF-A4FB-5621F6A79584'})
+					</text>
+					<!--Level 3-->
+					<entry typeCode="DRIV">
+						<organizer classCode="CLUSTER" moodCode="EVN">
+							<templateId root="1.2.40.0.34.11.1.3.3" assigningAuthorityName="ELGA"/>
+							<templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.13.1" assigningAuthorityName="IHE PCC"/>
+							<templateId root="2.16.840.1.113883.10.20.1.32" assigningAuthorityName="HL7 CCD"/>
+							<templateId root="2.16.840.1.113883.10.20.1.35" assigningAuthorityName="HL7 CCD"/>
+							<id root="E6F45742-BA20-7224-15A0-6D8836E9608E"/>
+							<code code="46680005" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Vital signs"/>
+							<statusCode code="completed"/>
+							<effectiveTime value="fx:= CurrentDate"/>
+							<component>
+								<observation classCode="OBS" moodCode="EVN">
+									<templateId root="1.2.40.0.34.11.1.3.4" assigningAuthorityName="ELGA" />
+									<templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.13" assigningAuthorityName="IHE PCC" />
+									<templateId root="1.3.6.1.4.1.19376.1.5.3.1.4.13.2" assigningAuthorityName="IHE PCC" />
+									<templateId root="2.16.840.1.113883.10.20.1.31" assigningAuthorityName="HL7 CCD" />
+									<id root="E6F45742-BA20-7224-15A0-6D8836E96123" />
+									<code code="8867-4" displayName="Heart rate" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC">
+										<originalText>
+											<reference value="#vitsigtype1" />
+										</originalText>
+									</code>
+									<text>
+										<reference value="#vitsig1" />
+									</text>
+									<statusCode code="completed" />
+									<value xsi:type="PQ" nullFlavor="NA" />
+								</observation>
+							</component>
+						</organizer>
+					</entry>
+				</section>
+			</component>
+			<component removeNode="fx:= ISNULLOREMPTY(Pflegeinfo)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.18"/>
+					<code code="PFMEDBEH" displayName="Pflegerelevante Informationen zur medizinischen Behandlung" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Pflegerelevante Informationen zur medizinischen Behandlung</title>
+					<text>fx:= Pflegeinfo= LetterPart({'642581f3-2304-4a88-a7fb-b916f82fe97c','1A289FE0-8821-44C2-844B-E250AD75C068','5ED4C50E-0962-44DC-8C4B-F9F9BA90A56D','E5A8191B-2A69-4850-803D-7B4936C2F187','a1a7a57c-a59d-4288-9233-adf41a0cc663','24b83b47-6c59-4fea-834a-41801a28e15d','4a975a0e-81b4-4b49-a705-2370bbd74eba','E393AABA-500E-417A-8D34-2DD0494FA7A7'})</text>
+					<!-- Untersektion: Risiken -->
+					<component removeNode="fx:= ISNULLOREMPTY(Risk)">
+						<section>
+							<templateId root="1.2.40.0.34.11.1.2.8" assigningAuthorityName="ELGA"/>
+							<code code="51898-5" displayName="Risk factors" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC"/>
+							<title>Risiken</title>
+							<text>
+								<list listType="unordered" styleCode= "Disc">
+									<item>fx:= Risk= LetterPart('E542B2CA-E56E-4336-A995-B18B66FB7ACE')</item>
+								</list>
+							</text>
+						</section>
+					</component>
+				</section>
+			</component>
+			<!--Medikamentenverabreichung-->
+			<component removeNode="fx:= ISNULLOREMPTY(Medikamentenverabreichung)">
+				<section>
+					<templateId root="1.2.40.0.34.11.3.2.15" assigningAuthorityName="ELGA"/>
+					<code code="PFMED" displayName="Medikamentenverabreichung" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA_Sections"/>
+					<title>Medikamentenverabreichung</title>
+					<text>fx:=Medikamentenverabreichung= LetterPart({'4352b113-027a-4f6c-a218-52096fac61b3','A2276CFA-3CC6-4AD1-B025-24FA90F2F2DD','c907d212-8e3d-7ef5-690e-72a3a5e4566d'})</text>
+				</section>
+			</component>
+			<!--Pflege- und Betreuungsumfang-->
+			<component removeNode="fx:= ISNULLOREMPTY(Betreuungsumfang)">
+				<section>
+					<templateId root="1.2.40.0.34.11.12.2.2" assigningAuthorityName="ELGA"/>
+					<code code="PUBUMF" displayName="Pflege- und Betreuungsumfang" codeSystem="1.2.40.0.34.5.40" codeSystemName="ELGA Sections"/>
+					<title>Pflege- und Betreuungsumfang</title>
+					<text>fx:= Betreuungsumfang= LetterPart('9fa80732-c7ef-47c0-9f39-c0488681fed1')																																																											
+					</text>
+				</section>
+			</component>
+			<!--Patientenverfügungen und andere juridische Dokumente-->
+			<component removeNode="fx:= ISNULLOREMPTY(Patientenverfugungen)">
+				<section>
+					<templateId root="1.2.40.0.34.11.1.2.4" assigningAuthorityName="ELGA"/>
+					<templateId root="1.3.6.1.4.1.19376.1.5.3.1.3.34" assigningAuthorityName="IHE PCC"/>
+					<templateId root="2.16.840.1.113883.10.20.1.1" assigningAuthorityName="HL7 CCD"/>
+					<code code="42348-3" displayName="Advance directives" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC"/>
+					<title>Patientenverfügungen und andere juridische Dokumente</title>
+					<text>fx:= Patientenverfugungen= LetterPart({'2221DD3A-DD65-4EC9-B5FB-740B32AEAB85','c973f3a2-5ade-49fb-8586-6fe01e951a36'})</text>
+				</section>
+			</component>
+		</structuredBody>
+	</component>
+</ClinicalDocument>
